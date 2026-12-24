@@ -19,6 +19,6 @@ test("a sharp, bright photo is fine", () => expect(trouble(measure(...picture(0.
 test("blur, dark and glare are noticed", () => {
   expect(trouble(measure(...picture(0.5, 6)), 20, 0.1)).toBe("blurred");
   expect(trouble(measure(...picture(0.05, 0)), 20, 0.1)).toBe("dark");
-  expect(trouble({ light: 0.9, white: 0.7, sharp: 1 }, 5, 0.1)).toBe("bright");
+  expect(trouble({ light: 0.9, white: 0.8, sharp: 1 }, 5, 0.1)).toBe("bright");
 });
 test("too many tiny items is noticed", () => expect(trouble({ light: 0.5, white: 0, sharp: 1 }, 300, 0.01)).toBe("crowded"));

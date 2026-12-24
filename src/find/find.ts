@@ -87,7 +87,7 @@ export function finder(ort: typeof Ort, find: Ort.InferenceSession, look: Ort.In
       ),
       size = (median(kept.map((k) => Math.min(k.box[2], k.box[3]))) * SET.view) / Math.max(w, h);
     if (kept.length < 6 || size > SET.close) return first;
-    const all = [...first.map((x) => ({ ...x, sure: x.sure * 0.9 }))];
+    const all = [...first];
     for (const p of parts(w, h, size < SET.close / 2 ? 3 : 2)) all.push(...(await see(photo, p)).filter((x) => !cut(x.box, p, w, h)));
     return all;
   }

@@ -45,7 +45,7 @@ export function measure(px: Uint8ClampedArray, w: number, h: number): Quality {
 }
 
 /** Limits were set on practice photos. */
-export const LIMIT = { dark: 0.16, white: 0.45, blur: 0.06, tiny: 0.016, many: 260 };
+export const LIMIT = { dark: 0.2, white: 0.7, blur: 0.18, tiny: 0.016, many: 260 };
 
 export function trouble(q: Quality, count: number, itemSize: number): Trouble | null {
   if (q.light < LIMIT.dark) return "dark";

@@ -1,0 +1,21 @@
+The two AI models served by Shelfdots
+
+find.onnx  Marks the items.
+  Changed version of D-FINE-S (https://github.com/Peterande/D-FINE), weights
+  ustc-community/dfine-small-coco, Copyright the D-FINE authors, Apache License 2.0
+  (see apache-2.0.txt). Changed by Jigar Prajapati: taught further to find one
+  class, "item on a shelf", with the material below.
+
+look.onnx  Compares items, so the ones that look the same can be grouped.
+  Changed version of MobileNetV4 small, weights
+  timm/mobilenetv4_conv_small.e1200_r224_in1k by Ross Wightman, Apache License 2.0
+  (see apache-2.0.txt). Changed by Jigar Prajapati: taught further with the
+  shelf photos below.
+
+Teaching material
+  "SKUs on shelves PL" by Form (shelfwise-by-form/SKUs_on_shelves_PL on Hugging Face),
+  CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ . A part of the photos was
+  used, in smaller size. The dataset was co-financed by the European Funds.
+  420 photos without goods from Open Images V7, CC BY 2.0.
+  900 computer-made shelves put together from cut-outs of the photos above.
+None of this material is in the app or the repository.
