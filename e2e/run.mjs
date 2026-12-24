@@ -104,18 +104,24 @@ await test("tapping a missed item adds it", async () => {
 await test("names, depth, low stock and the reorder list", async () => {
   const seen = await seenIn(p, 0),
     t = p.locator(".ticket").first();
-  await t.locator(".name").fill("Żurek, 500 g");
-  await t.locator(".deep").fill("3");
-  await t.locator(".lowat").fill(String(seen * 3));
-  await t.locator(".full").fill(String(seen * 3 + 7));
-  await t.locator(".full").press("Enter");
+  // Real key presses: filling the boxes directly once hid a bug that blocked typing.
+  const type = async (box, text) => {
+    await box.click();
+    await p.keyboard.press("Control+A");
+    await p.keyboard.type(text);
+  };
+  await type(t.locator(".name"), "Żurek, 500 g");
+  await type(t.locator(".deep"), "3");
+  await type(t.locator(".lowat"), String(seen * 3));
+  await type(t.locator(".full"), String(seen * 3 + 7));
+  await p.keyboard.press("Enter");
   assert.equal(await t.locator(".total").innerText(), `${seen} × 3 = ${seen * 3}`);
   assert.ok(await t.locator(".low").isVisible());
   const line = await p.locator("#list tbody tr").first().innerText();
   assert.match(line, /Żurek/);
   assert.equal(await p.locator("#list .need").first().innerText(), "7");
-  await p.locator("#list input").first().fill("2.5");
-  await p.locator("#list input").first().press("Enter");
+  await type(p.locator("#list input").first(), "2.5");
+  await p.keyboard.press("Enter");
   await p.waitForFunction(() => document.querySelector("#list tfoot")?.textContent.includes("$17.50"));
 });
 await test("the CSV and the PDF hold the same numbers", async () => {
@@ -204,6 +210,14 @@ await test("an empty and a dark picture say so", async () => {
   assert.equal(await p.locator("#status").innerText(), "No items found");
 });
 await test("PRIVACY: no request went to another site and nothing was sent", async () => {
+  // With spell-check on, typing makes Chromium fetch a dictionary from a Google address.
+  await p.locator("#again").click();
+  await p.locator("#samples button").first().click();
+  await counted(p);
+  await p.locator(".ticket .name").first().click();
+  await p.keyboard.type("Sports bottle", { delay: 40 });
+  await p.keyboard.press("Enter");
+  await p.waitForTimeout(1500);
   assert.ok(s.seen.length > 8);
   assert.ok(s.seen.some((r) => r.url.endsWith("find.onnx")));
   assert.deepEqual(s.leaks(), []);

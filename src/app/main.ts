@@ -210,6 +210,10 @@ function drawTickets(all: Row[]) {
     if ($("groups").children[n] !== t.el) $("groups").insertBefore(t.el, $("groups").children[n] ?? null);
   });
 }
+// No short form here: a handler that returns false would stop every key.
+const enter = (e: KeyboardEvent) => {
+  if (e.key === "Enter") (e.target as HTMLElement).blur();
+};
 const groupOf = (id: number) => groups.find((g) => g.id === id)!;
 
 function ticket(id: number) {
@@ -236,7 +240,7 @@ function ticket(id: number) {
   deep.onchange = () => change(() => (groupOf(id).deep = whole(deep.value, 1) ?? 1));
   low.onchange = () => change(() => (groupOf(id).low = whole(low.value)));
   full.onchange = () => change(() => (groupOf(id).full = whole(full.value)));
-  for (const i of [name, deep, low, full]) i.onkeydown = (e) => e.key === "Enter" && i.blur();
+  for (const i of [name, deep, low, full]) i.onkeydown = enter;
   join.onchange = () => {
     const into = Number(join.value);
     change(() => {
@@ -296,7 +300,7 @@ function drawList(all: Row[]) {
     price.dataset.price = String(r.group.id);
     price.setAttribute("aria-label", `Price of one ${r.title}`);
     price.onchange = () => change(() => (groupOf(r.group.id).price = money(price.value)));
-    price.onkeydown = (e) => e.key === "Enter" && price.blur();
+    price.onkeydown = enter;
     return make("tr", {}, make("td", { textContent: r.title }), make("td", { textContent: String(r.total) }), make("td", { className: "need", textContent: String(r.order) }), make("td", {}, price), make("td", { textContent: r.cost === null ? "" : cash(coin, r.cost) }));
   });
   const table = make("table", {}, make("thead", {}, make("tr", {}, ...["Item", "Have", "Order", "Price each", "Cost"].map((t) => make("th", { textContent: t, scope: "col" })))), make("tbody", {}, ...body));
