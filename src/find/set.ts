@@ -12,7 +12,7 @@ export const SET = {
   /** Look closer when items are smaller than this many pixels in the model's view. */
   close: 48,
   /** Groups: how alike two items must be, and how clear the choice must be. */
-  alike: 0.62,
-  clear: 0.05,
+  alike: 0.875,
+  clear: 0.04,
   crop: 96,
 };

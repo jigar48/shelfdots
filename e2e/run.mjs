@@ -78,13 +78,13 @@ await test("remove, undo and move change the counts at once", async () => {
   const id = await p.locator(".ticket .count").first().getAttribute("data-group"),
     mine = before.find((m) => m.group === Number(id));
   assert.ok(target);
-  await p.locator(`.mark[data-id="${mine.id}"] circle`).click();
+  await p.locator(`.mark[data-id="${mine.id}"] text`).click();
   await p.locator("#menu .danger").click();
   assert.equal((await marks(p)).length, before.length - 1);
   assert.equal(await seenIn(p, 0), first - 1);
   await p.locator("#undo").click();
   assert.equal(await seenIn(p, 0), first);
-  await p.locator(`.mark[data-id="${mine.id}"] circle`).click();
+  await p.locator(`.mark[data-id="${mine.id}"] text`).click();
   await p.locator("#move").selectOption("new");
   assert.equal(await seenIn(p, 0), first - 1);
   assert.equal((await marks(p)).length, before.length);
@@ -236,7 +236,7 @@ await test("it fits a phone, and touch works", async () => {
   await counted(q);
   assert.equal(await q.evaluate(() => document.documentElement.scrollWidth), 390);
   const n = (await marks(q)).length;
-  await q.locator(".mark circle").first().tap();
+  await q.locator(".mark text").first().tap();
   await q.locator("#menu .danger").tap();
   assert.equal((await marks(q)).length, n - 1);
   const small = await q.$$eval("button, select, input:not([type=file])", (l) => l.filter((e) => e.offsetParent && e.getBoundingClientRect().height < 34).map((e) => e.outerHTML.slice(0, 80)));

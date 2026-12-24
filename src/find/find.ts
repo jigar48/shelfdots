@@ -1,7 +1,7 @@
 import type * as Ort from "onnxruntime-web";
 import type { Box, Found, Item } from "../types.ts";
 import { best, cut, inOrder, median, parts, type Hit } from "./boxes.ts";
-import { group, margin } from "./groups.ts";
+import { fits, group, margin } from "./groups.ts";
 import { SET } from "./set.ts";
 import { measure, trouble } from "./quality.ts";
 
@@ -111,10 +111,11 @@ export function finder(ort: typeof Ort, find: Ort.InferenceSession, look: Ort.In
         photo,
         marked.map((m) => m.box),
       ),
-      of = group(look1, SET.alike);
+      table = fits(marked.map((m, i) => ({ look: look1[i]!, box: m.box }))),
+      of = group(table, SET.alike);
     return {
       items: marked.map((m, i) => {
-        const check: Item["check"] = m.sure < SET.sure ? "item" : margin(i, look1, of) < SET.clear ? "group" : "";
+        const check: Item["check"] = m.sure < SET.sure ? "item" : margin(i, table, of, SET.alike) < SET.clear ? "group" : "";
         return { box: m.box, sure: m.sure, group: of[i]!, check, look: look1[i]! };
       }),
       spare: best(hits, SET.same).map((x) => x.box),

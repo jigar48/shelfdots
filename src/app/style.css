@@ -4,7 +4,7 @@
   --pine: #12382b; --leaf: #1c6b4c; --mint: #e3f0e9; --ink: #17211d; --soft: #55625c; --rule: #d3dbd7; --sun: #ffc93c; --low: #b3261e; --blush: #fdebe8; --ask: #8a5a00; --white: #fff;
   color-scheme: light; font: 400 16px/1.45 "Onest", system-ui, sans-serif; color: var(--ink); background: var(--white); -webkit-text-size-adjust: 100%;
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
 h1, h2, p, ul, ol { margin: 0; padding: 0; }
@@ -69,19 +69,19 @@ footer { display: flex; flex-wrap: wrap; gap: 6px 20px; padding: 18px clamp(16px
 
 #side { display: grid; gap: 30px; }
 .head { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
-#checks[aria-pressed="true"] { background: #fff3d6; } #checks { min-height: 36px; padding: 5px 14px; border-color: var(--ask); color: var(--ask); border-style: dashed; }
+#checks[aria-pressed="true"] { background: #fff3d6; } #to-list { min-height: 36px; padding: 5px 14px; } #checks { min-height: 36px; padding: 5px 14px; border-color: var(--ask); color: var(--ask); border-style: dashed; }
 /* Each group is a ticket on the shelf edge. */
 #groups { margin-top: 10px; border-top: 8px solid var(--pine); border-radius: 4px 4px 0 0; }
-.ticket { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 8px 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); align-items: center; }
-.ticket .pic { grid-row: span 2; align-self: start; width: 58px; height: 68px; border-radius: 8px; background: #e9eeeb; object-fit: contain; }
+.ticket { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: 6px 12px; padding: 12px 0; border-bottom: 1px solid var(--rule); align-items: center; }
+.ticket .pic { grid-row: span 2; align-self: start; width: 52px; height: 62px; border-radius: 8px; background: #e9eeeb; object-fit: contain; }
 .ticket .name { width: 100%; font-weight: 560; border-color: transparent transparent #a9b6b0; border-radius: 0; padding-left: 0; } .ticket .name:focus { border-color: var(--leaf); }
 .count { display: inline-flex; align-items: center; gap: 8px; min-width: 84px; justify-content: flex-end; border-radius: 24px; padding: 4px 6px 4px 16px; font-size: 24px; font-weight: 680; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .count i { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font: 680 14px "Onest", sans-serif; }
 .count[aria-pressed="true"], .count[aria-pressed="true"]:hover { background: var(--pine); border-color: var(--pine); color: #fff; }
-.set { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 14.5px; color: var(--soft); }
-.set label { display: inline-flex; align-items: center; gap: 6px; } .set input { width: 54px; min-height: 36px; padding: 4px 8px; color: var(--ink); font-variant-numeric: tabular-nums; }
-.set .total { color: var(--ink); font-weight: 600; } .set .low { color: #fff; background: var(--low); font-weight: 600; border-radius: 6px; padding: 2px 9px; }
-.set .join { min-height: 36px; padding: 4px 6px; margin-left: auto; max-width: 118px; border-color: transparent; color: var(--soft); }
+.set { grid-column: 2 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14px; color: var(--soft); }
+.set label { display: inline-flex; align-items: center; gap: 5px; } .set input { width: 44px; min-height: 36px; padding: 4px 8px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.set .total:empty { display: none; } .set .total { color: var(--ink); font-weight: 600; } .set .low { color: #fff; background: var(--low); font-weight: 600; border-radius: 6px; padding: 2px 9px; }
+.set .join { min-height: 36px; padding: 4px 6px; margin-left: auto; max-width: 88px; border-color: transparent; color: var(--soft); }
 #list table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; } #list th { text-align: left; font-weight: 500; font-size: 14px; color: var(--soft); }
 #list th, #list td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--rule); } #list th:nth-child(n+2), #list td:nth-child(n+2) { text-align: right; } #list td:last-child, #list th:last-child { padding-right: 0; }
 #list input { width: 84px; text-align: right; } #list tfoot td { font-weight: 680; border-bottom: 0; } #list td.need { font-weight: 680; }

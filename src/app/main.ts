@@ -1,6 +1,6 @@
 import "./style.css";
 import { iou, median } from "../find/boxes.ts";
-import { alike } from "../find/groups.ts";
+import { fit } from "../find/groups.ts";
 import { SET } from "../find/set.ts";
 import { cost, csv, letter, money, reorder, rows, whole, type Row } from "../stock.ts";
 import type { Box, Found, FromWorker, Group, Item, ToWorker, Trouble } from "../types.ts";
@@ -131,8 +131,8 @@ async function open(file: Blob) {
   if (mine !== job) return;
   $("working").hidden = true;
   if (typeof found === "string") {
-    $("work").dataset.state = "failed";
     home();
+    $("work").dataset.state = "failed";
     if (found === "load") [ready, worker] = [undefined, void worker?.terminate()];
     problem(found === "load" ? "The AI could not be loaded. Check your internet and try again." : "Something went wrong with this photo. Please try another one.");
     return;
@@ -162,6 +162,7 @@ function home() {
   closeMenu();
   $("start").hidden = false;
   $("work").hidden = $("again").hidden = true;
+  $("work").dataset.state = "";
 }
 
 // ---------- Drawing ----------
@@ -268,7 +269,7 @@ function ticket(id: number) {
       flag.hidden = !r.low;
       join.hidden = groups.length < 2;
       join.setAttribute("aria-label", `Join group ${r.letter} with another group`);
-      join.replaceChildren(make("option", { value: "", textContent: "Same as…" }), ...groups.flatMap((o, k) => (o.id === id ? [] : [make("option", { value: String(o.id), textContent: o.name || `Group ${letter(k)}` })])));
+      join.replaceChildren(make("option", { value: "", textContent: "Same as" }), ...groups.flatMap((o, k) => (o.id === id ? [] : [make("option", { value: String(o.id), textContent: o.name || `Group ${letter(k)}` })])));
       const face = items.filter((i) => i.group === id).sort((a, b) => b.sure - a.sure)[0];
       if (face && shown !== face.id) {
         shown = face.id;
@@ -282,6 +283,7 @@ function drawList(all: Row[]) {
   const list = reorder(all),
     coin = $<HTMLSelectElement>("coin").value,
     box = $("list");
+  $("to-list").textContent = list.length ? `Reorder list: ${list.length}` : "Reorder list";
   document.querySelector<HTMLElement>(".coin")!.hidden = !list.length;
   if (!list.length) {
     box.replaceChildren(make("p", { className: "hint", textContent: groups.some((g) => g.low !== null) ? "Nothing is low." : "Fill in “Low at” for a group. When its total is at or under that number, it appears here." }));
@@ -302,6 +304,11 @@ function drawList(all: Row[]) {
   box.replaceChildren(table);
   if (active) box.querySelector<HTMLInputElement>(`[data-price="${active}"]`)?.focus();
 }
+$("to-list").onclick = () => {
+  // On a phone the photo stays on top, so the list goes right under it.
+  $("reorder").style.scrollMarginTop = innerWidth <= 860 ? `${$("photo").offsetHeight + 8}px` : "";
+  $("reorder").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+};
 $("coin").onchange = () => show();
 
 // ---------- Fixing by hand ----------
@@ -357,8 +364,8 @@ $("board").addEventListener("scroll", () => closeMenu());
 async function addAt(x: number, y: number) {
   if ($("work").dataset.state !== "done") return;
   const has = ([a, b, w, h]: Box) => x >= a && x <= a + w && y >= b && y <= b + h,
-    near = [...items].sort((a, b) => far(a.box) - far(b.box)).slice(0, 5),
     far = ([a, b, w, h]: Box) => Math.hypot(a + w / 2 - x, b + h / 2 - y),
+    near = [...items].sort((a, b) => far(a.box) - far(b.box)).slice(0, 5),
     { width: W, height: H } = board.picture;
   const size = near.length ? [median(near.map((i) => i.box[2])), median(near.map((i) => i.box[3]))] : [W * 0.1, H * 0.1],
     hint = spare.filter((b) => has(b) && b[2] * b[3] < size[0]! * size[1]! * 4 && items.every((i) => iou(i.box, b) < 0.5)).sort((a, b) => far(a) - far(b))[0],
@@ -379,7 +386,7 @@ async function addAt(x: number, y: number) {
   if (to === null)
     for (const g of groups) {
       const all = items.filter((i) => i.group === g.id && i.look),
-        s = all.reduce((n, i) => n + alike(look, i.look!), 0) / (all.length || 1);
+        s = all.reduce((n, i) => n + fit({ look, box }, { look: i.look!, box: i.box }), 0) / (all.length || 1);
       if (all.length && s > top) [top, to] = [s, g.id];
     }
   change(() => {

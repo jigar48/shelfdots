@@ -11,7 +11,7 @@ const set = process.argv[2] ?? "build",
 if (set === "sealed" && existsSync(out)) throw new Error("The sealed photos were already run once. That result stands.");
 const photos = JSON.parse(readFileSync(at(`${set}/photos.json`), "utf8")),
   answers = JSON.parse(readFileSync(at(`${set}/answers.json`), "utf8")),
-  s = await start(4180),
+  s = await start({ build: 4180, check: 4182, sealed: 4184 }[set]),
   p = await visit(await s.browser.newContext({ viewport: { width: 1360, height: 900 } }), s.home),
   results = [];
 for (const { id, kind } of photos) {
@@ -21,7 +21,6 @@ for (const { id, kind } of photos) {
   const { trouble, seconds } = await p.evaluate(() => ({ ...document.querySelector("#work").dataset })),
     found = await marks(p);
   results.push({ id, kind, trouble, seconds: Number(seconds), ...score(found, answers[id]), marked: found.map((m) => [...m.box, m.group, m.check]) });
-  await p.evaluate(() => (document.querySelector("#work").dataset.state = ""));
   await p.locator("#again").click();
 }
 if (s.leaks().length) throw new Error("Something was sent during the test.");

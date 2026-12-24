@@ -47,6 +47,7 @@ export async function start(port, launch = {}) {
 /** Opens the site and waits until it may use several processor cores. */
 export async function visit(context, home) {
   const p = await context.newPage();
+  p.setDefaultTimeout(15000);
   await p.goto(home);
   await p.waitForFunction(() => crossOriginIsolated, null, { timeout: 30000 });
   await p.locator("#samples button").first().waitFor();
