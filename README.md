@@ -141,6 +141,7 @@ Run the checks:
 ```bash
 npm test                                  # counting, grouping, stock and scoring rules
 npm run build && npm run test:browser     # privacy, fixing, saving, keyboard, phone and offline
+node e2e/live.mjs                         # a short check of the published site
 ```
 
 Repeat a measurement, or make the video:
