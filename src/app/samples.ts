@@ -1,0 +1,1 @@
+export const SAMPLES: { file: string; about: string }[] = [{"file": "01a011d1c5ce42d8.jpg", "about": "crowded"}, {"file": "02e75fdfcecefcfd.jpg", "about": "tidy"}, {"file": "07baa2f6537b2769.jpg", "about": "similar"}, {"file": "49f884c112c06500.jpg", "about": "hidden"}];

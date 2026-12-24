@@ -1,0 +1,50 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: O; src: url(../node_modules/@fontsource-variable/onest/files/onest-latin-wght-normal.woff2); font-weight: 100 900; }
+* { margin: 0; box-sizing: border-box; } body { width: 100vw; height: 100vh; overflow: hidden; background: #12382b; color: #fff; font-family: O; }
+.p { position: absolute; inset: 0; display: none; } .p.on { display: block; }
+h1 { font-weight: 700; letter-spacing: -.035em; line-height: 1.04; }
+canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.brand { position: absolute; display: flex; align-items: center; gap: 22px; font: 680 54px O; letter-spacing: -.02em; } .brand img { width: 84px; height: 84px; border-radius: 18px; box-shadow: 0 0 0 2px rgb(255 255 255 / .25); }
+#card h1 { position: absolute; left: 120px; bottom: 76px; font-size: 118px; } #card h1 span { display: inline-block; }
+#cap { background: #12382b; font: 560 34px O; letter-spacing: -.01em; } #cap.on { display: flex; align-items: center; justify-content: center; gap: 20px; } #cap i { width: 20px; height: 20px; border-radius: 50%; background: #ffc93c; flex: none; }
+#net { background: #fff; color: #17211d; padding: 40px 70px; } #net h2 { font-size: 40px; letter-spacing: -.02em; color: #12382b; } #net .nums { display: flex; border-bottom: 10px solid #12382b; margin: 22px 0 14px; } #net .nums div { flex: 1; font-size: 20px; color: #55625c; padding-bottom: 14px; } #net .nums strong { display: block; font: 700 66px O; letter-spacing: -.03em; color: #1c6b4c; }
+#net li { list-style: none; display: grid; grid-template-columns: 70px 1fr 150px; font-size: 18px; padding: 8px 4px; border-bottom: 1px solid #d3dbd7; } #net li span:last-child { text-align: right; color: #55625c; }
+#end .big { position: absolute; left: 120px; top: 236px; font: 700 168px O; letter-spacing: -.045em; color: #ffc93c; line-height: 1; } #end .line { position: absolute; left: 128px; top: 428px; font: 600 50px/1.25 O; letter-spacing: -.02em; max-width: 1640px; } #end .small { position: absolute; left: 128px; top: 610px; font-size: 32px; line-height: 1.5; color: #cfe3d9; max-width: 1560px; }
+#end .credit { position: absolute; left: 128px; bottom: 100px; font-size: 38px; line-height: 1.45; } #end .credit b { font-weight: 680; }
+</style>
+<div class="p" id="card"><canvas width="1920" height="1080"></canvas><div class="brand" style="left:120px;top:84px"><img src="../public/icon.svg">Shelfdots</div><h1><span>Take a photo.</span><br><span>Know your stock.</span></h1></div>
+<div class="p" id="cap"><i></i><p></p></div>
+<div class="p" id="net"></div>
+<div class="p" id="end"><div class="brand" style="left:120px;top:84px"><img src="../public/icon.svg">Shelfdots</div><p class="big"></p><p class="line"></p><p class="small"></p><p class="credit"><b></b><br><span></span></p></div>
+<script>
+const $ = (s) => document.querySelector(s), on = (id) => document.querySelectorAll(".p").forEach((p) => p.classList.toggle("on", p.id === id)), ease = (t) => { t = Math.max(0, Math.min(1, t)); return 1 - (1 - t) ** 3; };
+const spring = (t) => (t <= 0 ? 0 : 1 - Math.exp(-7 * t) * Math.cos(11 * t));
+window.caption = (t) => { on("cap"); $("#cap p").textContent = t; };
+window.net = (d) => { on("net"); $("#net").innerHTML = `<h2>What left this computer</h2><div class="nums"><div><strong>${d.total}</strong>requests, all to load the app</div><div><strong>${d.outside}</strong>to any other site</div><div><strong>${d.posts}</strong>uploads</div><div><strong>${d.body}</strong>bytes of photo sent</div></div><ul>${d.rows.map((r) => `<li><span>${r.method}</span><span>${r.path}</span><span>sent ${r.body} bytes</span></li>`).join("")}</ul>`; };
+window.words = (w) => { $("#end .big").textContent = w.big; $("#end .line").textContent = w.line; $("#end .small").textContent = w.small; $("#end .credit b").textContent = w.by; $("#end .credit span").textContent = w.link; };
+/* The opening: goods stand on a shelf, dots land on them one by one, and one gap is left over. */
+const goods = [["jar", "#e8efe9"], ["jar", "#e8efe9"], ["jar", "#e8efe9"], ["box", "#f2a48f"], ["box", "#f2a48f"], ["bottle", "#8fc3b0"], ["bottle", "#8fc3b0"], ["bottle", "#8fc3b0"], ["bottle", "#8fc3b0"], ["gap", ""]], dot = { jar: ["#ffc93c", "#17211d"], box: ["#1769d2", "#fff"], bottle: ["#e5484d", "#fff"] };
+function item(g, kind, c, x, y) {
+  g.fillStyle = c; g.beginPath();
+  if (kind === "jar") { g.roundRect(x, y - 170, 130, 170, 26); g.fill(); g.fillStyle = "#c8d6cd"; g.beginPath(); g.roundRect(x + 12, y - 206, 106, 40, 10); g.fill(); g.fillStyle = "#fff"; g.fillRect(x + 18, y - 122, 94, 82); }
+  if (kind === "box") { g.roundRect(x, y - 250, 150, 250, 6); g.fill(); g.fillStyle = "#d9826b"; g.fillRect(x, y - 250, 150, 44); g.fillStyle = "#fbe0d8"; g.fillRect(x + 22, y - 150, 106, 96); }
+  if (kind === "bottle") { g.roundRect(x + 8, y - 210, 104, 210, 22); g.fill(); g.beginPath(); g.roundRect(x + 38, y - 312, 44, 130, 10); g.fill(); g.fillStyle = "#12382b"; g.beginPath(); g.roundRect(x + 34, y - 322, 52, 28, 6); g.fill(); g.fillStyle = "#eef7f2"; g.fillRect(x + 8, y - 142, 104, 84); }
+}
+window.seek = (kind, t) => {
+  if (kind === "outro") { on("end"); [[".big", 0.1], [".line", 0.5], [".small", 1], [".credit", 1.6]].forEach(([s, d]) => { const e = $(`#end ${s}`), k = ease((t - d) / 0.7); e.style.opacity = k; e.style.transform = `translateY(${(1 - k) * 36}px)`; }); return; }
+  on("card"); const T = kind === "thumb" ? 9 : t, g = $("#card canvas").getContext("2d"), Y = 640; g.clearRect(0, 0, 1920, 1080);
+  g.fillStyle = "#fff"; g.beginPath(); g.roundRect(120, Y, 1680 * ease(T / 0.8), 22, 8); g.fill();
+  let x = 170; const seen = {};
+  goods.forEach(([k, c], i) => {
+    const w = k === "box" ? 150 : k === "jar" ? 130 : 120, up = ease((T - 0.35 - i * 0.07) / 0.5), land = T - 1.6 - i * 0.2;
+    g.save(); g.globalAlpha = Math.min(1, up * 1.5); if (k !== "gap") item(g, k, c, x, Y - (1 - up) * 120); g.restore();
+    const cx = x + w / 2, cy = Y - 100;
+    if (k === "gap") { if (land > 0) { g.strokeStyle = "#ff8a70"; g.lineWidth = 8; g.setLineDash([15, 11]); g.beginPath(); g.arc(cx, cy, 40 * spring(land), 0, 7); g.stroke(); g.setLineDash([]); } }
+    else if (land > 0) { const n = (seen[k] = (seen[k] || 0) + 1), r = 38 * spring(land), [fill, ink] = dot[k]; g.fillStyle = fill; g.strokeStyle = "#fff"; g.lineWidth = 6; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); g.stroke(); g.fillStyle = ink; g.font = `700 ${r * 1.1}px O`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(n, cx, cy + 3); }
+    x += w + (goods[i + 1] && goods[i + 1][0] !== k ? 62 : 24);
+  });
+  document.querySelectorAll("#card h1 span").forEach((s, i) => { const k = ease((T - 0.6 - i * 2.6) / 0.7); s.style.opacity = k; s.style.transform = `translateY(${(1 - k) * 40}px)`; });
+};
+</script>
